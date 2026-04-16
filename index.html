@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Guru</title>
+  <style>
+    body { font-family: Arial; background: #0f172a; color: white; }
+    #chat { height: 400px; overflow-y: auto; border: 1px solid #333; padding: 10px; }
+    input, button { padding: 10px; margin-top: 10px; }
+  </style>
+</head>
+
+<body>
+
+<h2>🤖 AI Guru Assistant</h2>
+
+<div id="chat"></div>
+
+<input type="text" id="userInput" placeholder="Type or Speak...">
+<button onclick="sendMessage()">Send</button>
+<button onclick="startListening()">🎤 Speak</button>
+
+<script>
+const chatDiv = document.getElementById("chat");
+
+function addMessage(text, sender) {
+  let msg = document.createElement("div");
+  msg.innerHTML = "<b>" + sender + ":</b> " + text;
+  chatDiv.appendChild(msg);
+}
+
+async function sendMessage() {
+  let input = document.getElementById("userInput").value;
+  addMessage(input, "You");
+
+  let response = await fetch("http://localhost:3000/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({message: input})
+  });
+
+  let data = await response.json();
+  addMessage(data.reply, "AI");
+
+  speak(data.reply);
+}
+
+function speak(text) {
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.rate = 0.9;
+  speech.pitch = 1;
+  speechSynthesis.speak(speech);
+}
+
+function startListening() {
+  let recognition = new webkitSpeechRecognition();
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    let text = event.results[0][0].transcript;
+    document.getElementById("userInput").value = text;
+    sendMessage();
+  };
+}
+</script>
+
+</body>
+</html>
